@@ -2,9 +2,9 @@
 using System.Collections.Generic;
 using System.Text;
 
-namespace alealamia.Application.Services
+namespace alealamia.Application.DTOs.TrackSkill
 {
-    internal class Class1
+    internal class TrackSkillDto
     {
     }
 }

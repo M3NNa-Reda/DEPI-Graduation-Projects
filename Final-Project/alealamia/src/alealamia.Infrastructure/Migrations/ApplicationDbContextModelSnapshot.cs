@@ -382,12 +382,12 @@ namespace alealamia.Infrastructure.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
-                    b.Property<int>("ApprovalStatus")
-                        .HasColumnType("int");
-
-                    b.Property<string>("Bio")
+                    b.Property<string>("About")
                         .HasMaxLength(2000)
                         .HasColumnType("nvarchar(2000)");
+
+                    b.Property<int>("ApprovalStatus")
+                        .HasColumnType("int");
 
                     b.Property<DateTime>("CreatedAt")
                         .ValueGeneratedOnAdd()
@@ -397,9 +397,17 @@ namespace alealamia.Infrastructure.Migrations
                     b.Property<bool>("IsAvailable")
                         .HasColumnType("bit");
 
+                    b.Property<DateTime?>("LastTrackChangeAt")
+                        .HasColumnType("datetime2");
+
                     b.Property<string>("ProfileImageUrl")
                         .HasMaxLength(500)
                         .HasColumnType("nvarchar(500)");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
 
                     b.Property<int>("TrackId")
                         .HasColumnType("int");
@@ -1069,6 +1077,10 @@ namespace alealamia.Infrastructure.Migrations
 
                     b.Property<DateTime>("PublishedDeadline")
                         .HasColumnType("datetime2");
+
+                    b.Property<decimal>("RewardAmount")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
 
                     b.Property<int>("Status")
                         .HasColumnType("int");
@@ -2229,15 +2241,13 @@ namespace alealamia.Infrastructure.Migrations
 
             modelBuilder.Entity("alealamia.Infrastructure.Identity.Entities.ApplicationUser", b =>
                 {
-                    b.Navigation("ClientProfile")
-                        .IsRequired();
+                    b.Navigation("ClientProfile");
 
                     b.Navigation("FreelancerBlocks");
 
                     b.Navigation("FreelancerLedgerEntries");
 
-                    b.Navigation("FreelancerProfile")
-                        .IsRequired();
+                    b.Navigation("FreelancerProfile");
 
                     b.Navigation("SupportMessages");
 
