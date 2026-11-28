@@ -8,7 +8,7 @@ using alealamia.Domain.Enums;
 using alealamia.Infrastructure.Identity.Entities;
 using alealamia.Infrastructure.Persistence.Context;
 using alealamia.Infrastructure.Seeders;
-using EasyShop.API;
+using alealamia.API;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.Data.SqlClient;
