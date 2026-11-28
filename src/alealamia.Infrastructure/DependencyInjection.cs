@@ -26,6 +26,9 @@ public static class DependencyInjection
         var jwtOptions = configuration.GetSection("Jwt").Get<JwtOptions>()
              ?? throw new InvalidOperationException("Jwt configuration section is missing or invalid.");
 
+        if (string.IsNullOrWhiteSpace(jwtOptions.Key) || string.IsNullOrWhiteSpace(jwtOptions.Issuer) || string.IsNullOrWhiteSpace(jwtOptions.Audience))
+            throw new InvalidOperationException("Jwt:Key, Jwt:Issuer and Jwt:Audience must be set (user secrets or environment variables).");
+
         services.AddSingleton(jwtOptions);
 
         services.AddScoped<IJwtService, JwtService>();

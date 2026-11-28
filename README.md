@@ -344,10 +344,29 @@ python -m http.server 8080
 
 Requirements: .NET 10 SDK and SQL Server (a local instance or a container).
 
+Secrets are never stored in the repository. For local development set them once with user secrets (the connection string is in `appsettings.json`; change it with the same command if your SQL Server differs):
+
 ```bash
-# API: set the connection string and JWT settings (user secrets or environment variables), then
+cd src/alealamia.API
+dotnet user-secrets set "Jwt:Key" "<a random string of at least 32 characters>"
+dotnet user-secrets set "Jwt:Issuer" "AlalamiaApi"
+dotnet user-secrets set "Jwt:Audience" "AlalamiaClient"
+dotnet user-secrets set "Jwt:AccessTokenExpirationMinutes" "30"
+dotnet user-secrets set "Jwt:RefreshTokenExpirationDays" "7"
+dotnet user-secrets set "AdminSettings:FirstName" "Admin"
+dotnet user-secrets set "AdminSettings:LastName" "Alalamia"
+dotnet user-secrets set "AdminSettings:Email" "admin@example.com"
+dotnet user-secrets set "AdminSettings:Password" "<a strong password>"
+cd ../..
+```
+
+In production the same names are read from environment variables (`Jwt__Key`, `AdminSettings__Password`, ...). The API creates the roles and the first admin account on startup and refuses to start when the JWT settings are missing.
+
+```bash
+# API (create the database first: dotnet ef database update --project src/alealamia.Infrastructure --startup-project src/alealamia.API)
 dotnet run --project src/alealamia.API
 # Swagger UI (Development): https://localhost:<port>/swagger
+# Health: /health/live (process is up) and /health/ready (database answers)
 
 # Tests: unit tests need nothing; the end-to-end tests need SQL Server
 export ALEALAMIA_TEST_CONNECTION="Server=localhost,1433;User Id=sa;Password=<password>;Encrypt=True;TrustServerCertificate=True;"

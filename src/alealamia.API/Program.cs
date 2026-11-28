@@ -1,4 +1,5 @@
 ﻿using alealamia.API.Background;
+using alealamia.API.Health;
 using alealamia.API.Middleware;
 using alealamia.API.Security;
 using alealamia.Application;
@@ -8,7 +9,7 @@ using alealamia.Infrastructure.Seeders;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.OpenApi;
 
-namespace EasyShop.API
+namespace alealamia.API
 {
     public class Program
     {
@@ -29,10 +30,10 @@ namespace EasyShop.API
                 options.MaxAge = TimeSpan.FromDays(365);
                 options.IncludeSubDomains = true;
             });
+            builder.Services.AddHealthChecks()
+                .AddCheck("self", () => Microsoft.Extensions.Diagnostics.HealthChecks.HealthCheckResult.Healthy(), tags: new[] { "live" })
+                .AddCheck<DatabaseHealthCheck>("database", tags: new[] { "ready" });
             builder.Services.AddApplication().AddInfrastructure(builder.Configuration);
-            builder.Services.AddEndpointsApiExplorer();
-            builder.Services.AddSwaggerGen();
-
             // ---- Swagger services ----
             builder.Services.AddEndpointsApiExplorer();
             builder.Services.AddSwaggerGen(c =>
@@ -92,6 +93,16 @@ namespace EasyShop.API
 
 
             app.MapControllers();
+
+            // Liveness: the process is up. Readiness: the database answers. Both are anonymous and return a bare status.
+            app.MapHealthChecks("/health/live", new Microsoft.AspNetCore.Diagnostics.HealthChecks.HealthCheckOptions
+            {
+                Predicate = check => check.Tags.Contains("live")
+            });
+            app.MapHealthChecks("/health/ready", new Microsoft.AspNetCore.Diagnostics.HealthChecks.HealthCheckOptions
+            {
+                Predicate = check => check.Tags.Contains("ready")
+            });
 
 
             app.Run();
