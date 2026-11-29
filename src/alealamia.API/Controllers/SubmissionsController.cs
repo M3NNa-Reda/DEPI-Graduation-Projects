@@ -149,40 +149,43 @@ public class AdminSubmissionsController : ControllerBase
         => Ok(await _delivery.ReviewAsync(User.GetUserId(), id, dto));
 }
 
+#region Commented and merged in TaskRevesionsController
+/*
 /// <summary>Revision requests of a task: the admin sees all, a freelancer only those of their own task.</summary>
 [ApiController]
 [Route("api/tasks/{taskId:int}/revisions")]
 [Authorize(Roles = $"{AppRoles.Admin},{AppRoles.Freelancer}")]
 public class TaskRevisionsController : ControllerBase
 {
-    private readonly ITaskRevisionService _revisions;
-    private readonly ITaskService _tasks;
-    private readonly IFreelancerProfileService _freelancerProfiles;
+private readonly ITaskRevisionService _revisions;
+private readonly ITaskService _tasks;
+private readonly IFreelancerProfileService _freelancerProfiles;
 
-    public TaskRevisionsController(ITaskRevisionService revisions, ITaskService tasks, IFreelancerProfileService freelancerProfiles)
-    {
-        _revisions = revisions;
-        _tasks = tasks;
-        _freelancerProfiles = freelancerProfiles;
-    }
-
-    [HttpGet]
-    public async Task<ActionResult<IEnumerable<TaskRevisionDto>>> GetByTask(int taskId)
-    {
-        var task = await _tasks.GetDetailsAsync(taskId);
-        if (task is null)
-            return NotFound();
-
-        if (User.IsInRole(AppRoles.Freelancer))
-        {
-            var me = await _freelancerProfiles.GetApprovedFreelancerAsync(User);
-            if (task.AssignedFreelancerId != me.Id)
-                return NotFound();
-        }
-
-        return Ok((await _revisions.GetByTaskIdAsync(taskId)).OrderBy(r => r.CreatedAt));
-    }
+public TaskRevisionsController(ITaskRevisionService revisions, ITaskService tasks, IFreelancerProfileService freelancerProfiles)
+{
+_revisions = revisions;
+_tasks = tasks;
+_freelancerProfiles = freelancerProfiles;
 }
+
+[HttpGet]
+public async Task<ActionResult<IEnumerable<TaskRevisionDto>>> GetByTask(int taskId)
+{
+var task = await _tasks.GetDetailsAsync(taskId);
+if (task is null)
+    return NotFound();
+
+if (User.IsInRole(AppRoles.Freelancer))
+{
+    var me = await _freelancerProfiles.GetApprovedFreelancerAsync(User);
+    if (task.AssignedFreelancerId != me.Id)
+        return NotFound();
+}
+
+return Ok((await _revisions.GetByTaskIdAsync(taskId)).OrderBy(r => r.CreatedAt));
+}
+}*/ 
+#endregion
 
 internal static class SubmissionDownload
 {
