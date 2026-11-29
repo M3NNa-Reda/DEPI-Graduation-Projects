@@ -1,4 +1,6 @@
-﻿using alealamia.Application.DTOs.TaskReview;
+﻿using alealamia.API.Helpers.Extensions;
+using alealamia.Application.DTOs.Delivery;
+using alealamia.Application.DTOs.TaskReview;
 using alealamia.Application.DTOs.TaskSubmission;
 using alealamia.Application.Interfaces.Services;
 using alealamia.Domain.Constants;
@@ -13,18 +15,25 @@ namespace alealamia.API.Controllers
     public class TaskReviewsController : ControllerBase
     {
         private readonly ITaskReviewService _taskReview;
+        private readonly ITaskDeliveryService _delivery;
 
-        public TaskReviewsController(ITaskReviewService taskReview)
+        public TaskReviewsController(ITaskReviewService taskReview, ITaskDeliveryService delivery)
         {
             _taskReview = taskReview;
+            _delivery = delivery;
         }
 
         [HttpPost("{submissionId:int}/review")]
         public async Task<ActionResult<TaskReviewDto>> Add(int submissionId,ReviewTaskSubmissionDto dto)
         {
-            dto.TaskSubmissionId = submissionId;
-
-            var result = await _taskReview.CreateReviewAsync(dto);
+            // Goes through the delivery service: approving pays the freelancer, a revision request or a
+            // rejection moves the task on, and a second review of the same delivery is refused.
+            var result = await _delivery.ReviewAsync(User.GetUserId(), submissionId, new ReviewSubmissionRequest
+            {
+                Decision = dto.Decision,
+                Feedback = dto.Feedback,
+                NewDeadline = dto.NewDeadline
+            });
             return CreatedAtAction(nameof(GetById),new {id = result.Id },result);
         }
 

@@ -33,6 +33,16 @@ public class TaskRevisionsController : ControllerBase
     [HttpPost("{id:int}/complete")]
     public async Task<ActionResult<TaskRevisionDto>> Complete(int id)
     {
+        // Only the freelancer the task is assigned to may close a revision; anything else answers 404.
+        var revision = await _taskRevision.GetByIdAsync(id);
+        if (revision is null)
+            return NotFound();
+
+        var me = await _freelancerProfiles.GetApprovedFreelancerAsync(User);
+        var task = await _tasks.GetDetailsAsync(revision.TaskId);
+        if (task is null || task.AssignedFreelancerId != me.Id)
+            return NotFound();
+
         var result = await _taskRevision.CompleteRevisionAsync(id);
         if (result == null)
             return NotFound();
