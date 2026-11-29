@@ -1,4 +1,5 @@
-using alealamia.Application.DTOs.TaskAssignments;
+﻿using alealamia.Application.DTOs.TaskAssignments;
+using System.ComponentModel.DataAnnotations;
 using TaskStatus = alealamia.Domain.Enums.TaskStatus;
 
 namespace alealamia.Application.DTOs.Tasks;
@@ -34,8 +35,11 @@ public class CreateTaskDto
 {
     public int ProjectId { get; set; }
     public int TrackId { get; set; }
+    [Required] [StringLength(200)]
     public string Title { get; set; } = string.Empty;
+    [Required] [StringLength(4000)]
     public string Description { get; set; } = string.Empty;
+    [Range(typeof(decimal), "0.01", "1000000000")]
     public decimal RewardAmount { get; set; }
     public DateTime PublishedDeadline { get; set; }
     public List<int> RequiredSkillIds { get; set; } = new();
@@ -44,8 +48,11 @@ public class CreateTaskDto
 
 public class UpdateTaskDto
 {
+    [Required] [StringLength(200)]
     public string Title { get; set; } = string.Empty;
+    [Required] [StringLength(4000)]
     public string Description { get; set; } = string.Empty;
+    [Range(typeof(decimal), "0.01", "1000000000")]
     public decimal RewardAmount { get; set; }
     public DateTime PublishedDeadline { get; set; }
 }
@@ -86,6 +93,7 @@ public class TaskStatusDto
 public class UpdateTaskStatusDto
 {
     public TaskStatus NewStatus { get; set; }
+    [StringLength(2000)]
     public string? Notes { get; set; }
     public string ChangedByUserId { get; set; } = string.Empty;
 }

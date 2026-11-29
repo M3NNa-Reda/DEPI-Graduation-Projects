@@ -1,4 +1,5 @@
 ﻿using alealamia.Domain.Enums;
+using System.ComponentModel.DataAnnotations;
 
 namespace alealamia.Application.DTOs.Projects
 {
@@ -25,16 +26,21 @@ namespace alealamia.Application.DTOs.Projects
     public class CreateProjectDto
     {
         public int ClientProfileId { get; set; }
+        [Required] [StringLength(200)]
         public string Title { get; set; } = string.Empty;
+        [Required] [StringLength(4000)]
         public string Description { get; set; } = string.Empty;
         public bool HasCustomization { get; set; }
+        [Required] [StringLength(3, MinimumLength = 3)]
         public string Currency { get; set; } = string.Empty;
         public List<AddProjectServiceDto> Services { get; set; } = new();
     }
 
     public class UpdateProjectDto
     {
+        [Required] [StringLength(200)]
         public string Title { get; set; } = string.Empty;
+        [Required] [StringLength(4000)]
         public string Description { get; set; } = string.Empty;
         public bool HasCustomization { get; set; }
     }
@@ -42,7 +48,9 @@ namespace alealamia.Application.DTOs.Projects
     public class UpdateProjectStatusDto
     {
         public ProjectStatus NewStatus { get; set; }
+        [Range(typeof(decimal), "0", "1000000000")]
         public decimal? FinalPrice { get; set; }
+        [StringLength(500)]
         public string? Notes { get; set; }
         public string ChangedByUserId { get; set; } = string.Empty;
     }
@@ -71,11 +79,13 @@ namespace alealamia.Application.DTOs.Projects
     public class AddProjectServiceDto
     {
         public int ServiceId { get; set; }
+        [StringLength(2000)]
         public string? CustomizationDetails { get; set; }
     }
 
     public class UpdateProjectServiceDto
     {
+        [StringLength(2000)]
         public string? CustomizationDetails { get; set; }
     }
 }
