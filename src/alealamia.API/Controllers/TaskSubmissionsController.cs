@@ -1,4 +1,5 @@
 ﻿using alealamia.API.Helpers.Extensions;
+using alealamia.Application.DTOs.Delivery;
 using alealamia.Application.DTOs.TaskSubmission;
 using alealamia.Application.Interfaces.Services;
 using alealamia.Domain.Constants;
@@ -14,12 +15,17 @@ namespace alealamia.API.Controllers
     public class TaskSubmissionsController : ControllerBase
     {
         private readonly IFreelancerProfileService _freelancerProfile;
-        private readonly ITaskSubmissionService _taskSubmission; 
+        private readonly ITaskSubmissionService _taskSubmission;
+        private readonly ITaskDeliveryService _delivery;
 
-        public TaskSubmissionsController(IFreelancerProfileService freelancerProfile, ITaskSubmissionService taskSubmission)
+        public TaskSubmissionsController(
+            IFreelancerProfileService freelancerProfile,
+            ITaskSubmissionService taskSubmission,
+            ITaskDeliveryService delivery)
         {
             _freelancerProfile = freelancerProfile;
             _taskSubmission = taskSubmission;
+            _delivery = delivery;
         }
 
         [Authorize(Roles = AppRoles.Freelancer)]
@@ -28,7 +34,13 @@ namespace alealamia.API.Controllers
         {
             var me = await _freelancerProfile.GetApprovedFreelancerAsync(User);
 
-            var result = await _taskSubmission.CreateSubmissionAsync(dto, me.Id);
+            // Goes through the delivery service: it checks the assignment, the status and the deadline,
+            // moves the task to Submitted and closes an open revision, all in one transaction.
+            var result = await _delivery.SubmitAsync(me.Id, User.GetUserId(), new SubmitTaskDto
+            {
+                TaskId = dto.TaskId,
+                SubmissionNotes = dto.SubmissionNotes
+            });
             return CreatedAtAction(nameof(GetById), new { id = result.Id }, result);
         }
 

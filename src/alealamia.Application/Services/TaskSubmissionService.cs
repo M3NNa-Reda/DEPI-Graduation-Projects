@@ -98,6 +98,9 @@ namespace alealamia.Application.Services
             if (taskSubmission.FreelancerProfileId != freelancerProfileId)
                 throw new UnauthorizedAccessException("You are not allowed to edit this submission.");
 
+            if (taskSubmission.Status != SubmissionStatus.Submitted)
+                throw new InvalidOperationException("A delivery that has been reviewed can no longer be edited.");
+
             taskSubmission.SubmissionNotes = dto.SubmissionNotes;
 
             _unitOfWork.TaskSubmissionRepository.Update(taskSubmission);
