@@ -13,15 +13,15 @@ namespace alealamia.Application.Services
             _unitOfWork = unitOfWork;
         }
 
-        public async Task<TaskSubmissionDetailsDto> CreateSubmissionAsync(CreateTaskSubmissionDto submission)
+        public async Task<TaskSubmissionDetailsDto> CreateSubmissionAsync(CreateTaskSubmissionDto submission, int freelancerProfileId)
         {
             TaskSubmission taskSubmission = new TaskSubmission()
             {
                  TaskId = submission.TaskId,
                  SubmissionNotes = submission.SubmissionNotes,
                  SubmittedAt = DateTime.UtcNow,
-                 Status = SubmissionStatus.Submitted
-                //FreelancerProfileId declare in auth
+                 Status = SubmissionStatus.Submitted,
+                FreelancerProfileId = freelancerProfileId
             };
 
             await _unitOfWork.TaskSubmissionRepository.AddAsync(taskSubmission);
@@ -87,6 +87,31 @@ namespace alealamia.Application.Services
                 SubmittedAt = t.SubmittedAt
             });
             return result;
+        }
+
+        public async Task<TaskSubmissionDetailsDto> UpdateSubmissionAsync(int id, int freelancerProfileId, UpdateTaskSubmissionDto dto)
+        {
+            var taskSubmission = await _unitOfWork.TaskSubmissionRepository.GetByIdAsync(id);
+            if (taskSubmission == null)
+                throw new KeyNotFoundException("Task submission not found.");
+
+            if (taskSubmission.FreelancerProfileId != freelancerProfileId)
+                throw new UnauthorizedAccessException("You are not allowed to edit this submission.");
+
+            taskSubmission.SubmissionNotes = dto.SubmissionNotes;
+
+            _unitOfWork.TaskSubmissionRepository.Update(taskSubmission);
+            await _unitOfWork.CompleteAsync();
+
+            return new TaskSubmissionDetailsDto
+            {
+                Id = taskSubmission.Id,
+                TaskId = taskSubmission.TaskId,
+                Status = taskSubmission.Status,
+                SubmittedAt = taskSubmission.SubmittedAt,
+                FreelancerProfileId = taskSubmission.FreelancerProfileId,
+                SubmissionNotes = taskSubmission.SubmissionNotes
+            };
         }
     }
 }
