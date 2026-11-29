@@ -397,6 +397,8 @@ Every endpoint except `register`, `login` and `refresh` needs a JWT. The caller 
 | Finance | `api/finance` (my summary and ledger) / `api/admin/finance` | Freelancer / Admin |
 | Files | `api/files` (upload), authorised downloads under each owner route | Admin, Freelancer |
 | Blocks | `api/admin/freelancer-blocks` | Admin |
+| Marketing | `api/marketing/packages` (browse) / `api/projects/{id}/marketing` (buy, list, cancel) / `api/admin/marketing/packages` (manage) / `api/admin/projects/{id}/marketing` | any user / Client / Admin |
+| Support | `api/support/tickets` (open, my tickets, read, reply, close, attachments) / `api/admin/support/tickets` (queue, status) | Client, Freelancer / Admin |
 | Users | `api/admin/users` | Admin |
 | Health | `/health/live`, `/health/ready` | anyone |
 
@@ -409,6 +411,8 @@ Errors are `application/problem+json`. Invalid input answers `400` with the fiel
 - A delivery after the published deadline but within one grace day is accepted and costs 20% of the reward. After the final deadline it is refused.
 - Approving a delivery pays the reward exactly once. The database allows one earning and one deduction per task.
 - Rejecting a delivery for good returns the task to the pool and blocks that freelancer from new offers for 7 days.
+- A marketing subscription keeps a copy of the price and the items at purchase time and expires by itself at its end date.
+- A support ticket moves Open, InProgress, Closed. The first answer from the team moves it to InProgress, and a closed ticket accepts no more messages.
 - A freelancer who withdraws is blocked for 7 days, and one who misses the final deadline for 30 days.
 
 ## What Comes Next

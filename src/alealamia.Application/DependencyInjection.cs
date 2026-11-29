@@ -40,6 +40,7 @@ namespace alealamia.Application
             services.AddScoped<ITaskEligibilityService, TaskEligibilityService>();
             services.AddScoped<ITaskReassignmentService, TaskReassignmentService>();
             services.AddScoped<ITaskDeliveryService, TaskDeliveryService>();
+            services.AddScoped<ISupportDeskService, SupportDeskService>();
             services.AddScoped<ITaskDeadlineService, TaskDeadlineService>();
             services.AddScoped<ITaskNoShowService, TaskNoShowService>();
             return services;
