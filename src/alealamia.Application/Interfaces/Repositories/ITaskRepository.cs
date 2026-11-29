@@ -22,6 +22,8 @@ public interface ITaskRepository : IGenericRepository<TaskEntity>
     Task<IReadOnlyList<TaskEntity>> GetDueBetweenAsync(DateTime fromUtc, DateTime toUtc);
     Task<bool> TryChangeStatusAsync(int taskId, TaskStatus expectedStatus, TaskStatus newStatus, DateTime utcNow);
     Task<bool> TryAssignAsync(int taskId, int freelancerProfileId, DateTime utcNow);
+    /// <summary>Takes a submitted task away from its freelancer and puts it back in the pool with a new deadline.</summary>
+    Task<bool> TryReleaseAsync(int taskId, int freelancerProfileId, TaskStatus expectedStatus, DateTime newPublishedDeadline, DateTime utcNow);
     Task<bool> TryReassignAsync(int taskId, int previousFreelancerProfileId, int? newFreelancerProfileId, TaskStatus resultingStatus, DateTime utcNow);
     Task<bool> HasActiveTasksAsync(int freelancerProfileId);
 }
