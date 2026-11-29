@@ -14,6 +14,7 @@ namespace alealamia.Infrastructure.Configurations
             builder.Property(x => x.Name)
                 .IsRequired()
                 .HasMaxLength(200);
+            builder.HasIndex(x => x.Name).IsUnique();
             builder.Property(x => x.Description)
                 .IsRequired(false)
                 .HasMaxLength(500);

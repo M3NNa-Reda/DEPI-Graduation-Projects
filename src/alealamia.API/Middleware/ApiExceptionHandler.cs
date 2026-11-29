@@ -26,6 +26,14 @@ public sealed class ApiExceptionHandler : IExceptionHandler
             _ => (0, string.Empty)
         };
 
+        var detail = exception.Message;
+
+        if (status == 0 && DatabaseErrorMap.Classify(exception) is { } db)
+        {
+            _logger.LogWarning(exception, "Database constraint failure for {Method} {Path}", httpContext.Request.Method, httpContext.Request.Path);
+            (status, title, detail) = db;
+        }
+
         if (status == 0)
         {
             _logger.LogError(exception, "Unhandled exception for {Method} {Path}", httpContext.Request.Method, httpContext.Request.Path);
@@ -36,7 +44,7 @@ public sealed class ApiExceptionHandler : IExceptionHandler
         {
             Status = status,
             Title = title,
-            Detail = exception.Message,
+            Detail = detail,
             Instance = httpContext.Request.Path
         };
 

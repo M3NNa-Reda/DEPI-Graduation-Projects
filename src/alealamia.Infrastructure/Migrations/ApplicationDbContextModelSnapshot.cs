@@ -369,7 +369,9 @@ namespace alealamia.Infrastructure.Migrations
 
                     b.HasIndex("FreelancerProfileId");
 
-                    b.HasIndex("TaskId");
+                    b.HasIndex("TaskId", "EntryType")
+                        .IsUnique()
+                        .HasFilter("[TaskId] IS NOT NULL");
 
                     b.ToTable("FreelancerLedgerEntries");
                 });
@@ -981,6 +983,9 @@ namespace alealamia.Infrastructure.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasIndex("Name")
+                        .IsUnique();
+
                     b.ToTable("Skills");
                 });
 
@@ -1439,6 +1444,9 @@ namespace alealamia.Infrastructure.Migrations
                         .HasColumnType("nvarchar(200)");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("Name")
+                        .IsUnique();
 
                     b.ToTable("Tracks");
                 });

@@ -18,7 +18,32 @@ namespace alealamia.API
             var builder = WebApplication.CreateBuilder(args);
 
             // Add services to the container.
-            builder.Services.AddControllers();
+            builder.Services.AddControllers().ConfigureApiBehaviorOptions(options =>
+            {
+                // Every 400 carries a readable Detail (the field messages) next to the per-field errors.
+                options.InvalidModelStateResponseFactory = context =>
+                {
+                    var messages = context.ModelState.Values
+                        .SelectMany(entry => entry.Errors)
+                        .Select(error => error.ErrorMessage)
+                        .Where(message => !string.IsNullOrWhiteSpace(message))
+                        .Distinct()
+                        .Take(3);
+
+                    var detail = string.Join(" ", messages);
+                    var problem = new Microsoft.AspNetCore.Mvc.ValidationProblemDetails(context.ModelState)
+                    {
+                        Status = StatusCodes.Status400BadRequest,
+                        Title = "Invalid request",
+                        Detail = string.IsNullOrWhiteSpace(detail) ? "One or more fields are invalid." : detail
+                    };
+
+                    return new Microsoft.AspNetCore.Mvc.BadRequestObjectResult(problem)
+                    {
+                        ContentTypes = { "application/problem+json" }
+                    };
+                };
+            });
             builder.Services.AddProblemDetails();
             builder.Services.AddExceptionHandler<ApiExceptionHandler>();
             builder.Services.AddApiRateLimiting();
