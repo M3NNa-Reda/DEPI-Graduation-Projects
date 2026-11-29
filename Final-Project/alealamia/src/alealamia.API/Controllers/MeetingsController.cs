@@ -1,0 +1,100 @@
+using alealamia.API.Helpers.Extensions;
+using alealamia.Application.DTOs.Meetings;
+using alealamia.Application.Interfaces.Services;
+using alealamia.Domain.Constants;
+using alealamia.Domain.Enums;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
+
+namespace alealamia.API.Controllers;
+
+/// <summary>A client proposes a meeting time for one of their projects and follows the admin's answer.</summary>
+[ApiController]
+[Route("api/meetings")]
+[Authorize(Roles = AppRoles.Client)]
+public class MeetingsController : ControllerBase
+{
+    private readonly IMeetingService _meetings;
+    private readonly IProjectService _projects;
+    private readonly IClientProfileService _clientProfiles;
+
+    public MeetingsController(IMeetingService meetings, IProjectService projects, IClientProfileService clientProfiles)
+    {
+        _meetings = meetings;
+        _projects = projects;
+        _clientProfiles = clientProfiles;
+    }
+
+    [HttpPost]
+    public async Task<ActionResult<MeetingDto>> Create([FromBody] CreateMeetingDto dto)
+    {
+        var clientProfileId = await _clientProfiles.GetClientProfileIdAsync(User);
+
+        if (await _projects.GetOwnedProjectAsync(dto.ProjectId, clientProfileId) is null)
+            return NotFound();
+
+        dto.ClientProfileId = clientProfileId;
+
+        var created = await _meetings.CreateAsync(dto);
+        return CreatedAtAction(nameof(GetById), new { id = created.Id }, created);
+    }
+
+    [HttpGet]
+    public async Task<ActionResult<IEnumerable<MeetingDto>>> GetMine()
+        => Ok(await _meetings.GetByClientAsync(await _clientProfiles.GetClientProfileIdAsync(User)));
+
+    [HttpGet("{id:int}")]
+    public async Task<ActionResult<MeetingDto>> GetById(int id)
+    {
+        var meeting = await _meetings.GetByIdAsync(id);
+        var clientProfileId = await _clientProfiles.GetClientProfileIdAsync(User);
+
+        return meeting is null || meeting.ClientProfileId != clientProfileId ? NotFound() : Ok(meeting);
+    }
+}
+
+public class ReviewMeetingRequest
+{
+    public MeetingStatus Status { get; set; }
+    public string? AdminNotes { get; set; }
+}
+
+/// <summary>The admin accepts or rejects a proposed meeting.</summary>
+[ApiController]
+[Route("api/admin/meetings")]
+[Authorize(Roles = AppRoles.Admin)]
+public class AdminMeetingsController : ControllerBase
+{
+    private readonly IMeetingService _meetings;
+
+    public AdminMeetingsController(IMeetingService meetings)
+    {
+        _meetings = meetings;
+    }
+
+    /// <summary>Meetings waiting for an answer, or the meetings in the given status.</summary>
+    [HttpGet]
+    public async Task<ActionResult<IEnumerable<MeetingDto>>> GetByStatus([FromQuery] MeetingStatus status = MeetingStatus.Pending)
+        => Ok(await _meetings.GetByStatusAsync(status));
+
+    [HttpGet("{id:int}")]
+    public async Task<ActionResult<MeetingDto>> GetById(int id)
+    {
+        var meeting = await _meetings.GetByIdAsync(id);
+        return meeting is null ? NotFound() : Ok(meeting);
+    }
+
+    [HttpGet("project/{projectId:int}")]
+    public async Task<ActionResult<IEnumerable<MeetingDto>>> GetByProject(int projectId)
+        => Ok(await _meetings.GetByProjectAsync(projectId));
+
+    [HttpPatch("{id:int}/review")]
+    public async Task<ActionResult<MeetingDto>> Review(int id, [FromBody] ReviewMeetingRequest request)
+        => Ok(await _meetings.ReviewAsync(new ReviewMeetingDto
+        {
+            MeetingId = id,
+            Status = request.Status,
+            AdminNotes = request.AdminNotes,
+            ReviewedByUserId = User.GetUserId()
+        }));
+}

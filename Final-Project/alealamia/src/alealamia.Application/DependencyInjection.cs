@@ -10,8 +10,12 @@ namespace alealamia.Application
             services.AddScoped<IFreelancerProfileService, FreelancerProfileService>();
             services.AddScoped<IAuthService, AuthService>();
             services.AddScoped<IAdminFreelancerService, AdminFreelancerService>();
+            services.AddScoped<IClientProfileService, ClientProfileService>();
             services.AddScoped<ITrackService, TrackService>();
             services.AddScoped<ISkillService, SkillService>();
+            services.AddScoped<IFreelancerBlockService, FreelancerBlockService>();
+            services.AddScoped<IPortfolioService, PortfolioService>();
+            services.AddScoped<IUserService, UserService>();
             services.AddScoped<ITaskSubmissionService, TaskSubmissionService>();
             services.AddScoped<ITaskReviewService, TaskReviewService>();
             services.AddScoped<ITaskRevisionService, TaskRevisionService>();
@@ -28,6 +32,15 @@ namespace alealamia.Application
             services.AddScoped<IMeetingService, MeetingService>();
             services.AddScoped<IMarketingPackageService, MarketingPackageService>();
             services.AddScoped<IProjectMarketingPackageService, ProjectMarketingPackageService>();
+
+            services.AddSingleton(TimeProvider.System);
+            services.AddScoped<ITaskService, TaskService>();
+            services.AddScoped<ITaskOfferService, TaskOfferService>();
+            services.AddScoped<ITaskAssignmentService, TaskAssignmentService>();
+            services.AddScoped<ITaskEligibilityService, TaskEligibilityService>();
+            services.AddScoped<ITaskReassignmentService, TaskReassignmentService>();
+            services.AddScoped<ITaskDeadlineService, TaskDeadlineService>();
+            services.AddScoped<ITaskNoShowService, TaskNoShowService>();
             return services;
         }
     }

@@ -1,10 +1,15 @@
+﻿using alealamia.API.Background;
+using alealamia.API.Health;
+using alealamia.API.Middleware;
+using alealamia.API.Security;
+using alealamia.Application;
 using alealamia.Infrastructure;
 using alealamia.Infrastructure.Identity.Entities;
 using alealamia.Infrastructure.Seeders;
 using Microsoft.AspNetCore.Identity;
-using alealamia.Application;
+using Microsoft.OpenApi;
 
-namespace EasyShop.API
+namespace alealamia.API
 {
     public class Program
     {
@@ -14,10 +19,43 @@ namespace EasyShop.API
 
             // Add services to the container.
             builder.Services.AddControllers();
+            builder.Services.AddProblemDetails();
+            builder.Services.AddExceptionHandler<ApiExceptionHandler>();
+            builder.Services.AddApiRateLimiting();
+            builder.Services.AddFrontendCors();
+            builder.Services.AddOptions<DeadlineMonitorOptions>().BindConfiguration(DeadlineMonitorOptions.SectionName);
+            builder.Services.AddHostedService<DeadlineMonitor>();
+            builder.Services.AddHsts(options =>
+            {
+                options.MaxAge = TimeSpan.FromDays(365);
+                options.IncludeSubDomains = true;
+            });
+            builder.Services.AddHealthChecks()
+                .AddCheck("self", () => Microsoft.Extensions.Diagnostics.HealthChecks.HealthCheckResult.Healthy(), tags: new[] { "live" })
+                .AddCheck<DatabaseHealthCheck>("database", tags: new[] { "ready" });
             builder.Services.AddApplication().AddInfrastructure(builder.Configuration);
+            // ---- Swagger services ----
             builder.Services.AddEndpointsApiExplorer();
-            builder.Services.AddSwaggerGen();
+            builder.Services.AddSwaggerGen(c =>
+            {
+                c.SwaggerDoc("v1", new OpenApiInfo { Title = "AlAlamia API", Version = "v1" });
 
+                c.AddSecurityDefinition("Bearer", new OpenApiSecurityScheme
+                {
+                    Name = "Authorization",
+                    Type = SecuritySchemeType.Http,
+                    Scheme = "Bearer",
+                    BearerFormat = "JWT",
+                    In = ParameterLocation.Header,
+                    Description = ""
+                });
+
+                c.AddSecurityRequirement(document => new OpenApiSecurityRequirement
+                {
+                    [new OpenApiSecuritySchemeReference("Bearer", document)] = []
+                });
+            });
+            // ---------------------------
             var app = builder.Build();
             using (var scope = app.Services.CreateScope())
             {
@@ -32,7 +70,8 @@ namespace EasyShop.API
                     userManager,
                     configuration);
             }
-            app.UseExceptionHandler("/error");
+            app.UseMiddleware<SecurityHeadersMiddleware>();
+            app.UseExceptionHandler();
             //catches exceptions thrown in the following middlewares so it must come early
             if (app.Environment.IsDevelopment())
             {
@@ -40,13 +79,30 @@ namespace EasyShop.API
                 app.UseSwaggerUI();
             }
 
+            if (!app.Environment.IsDevelopment())
+            {
+                app.UseHsts();
+            }
+
             app.UseHttpsRedirection();
             app.UseRouting();
+            app.UseCors(CorsExtensions.FrontendPolicy);
+            app.UseRateLimiter();
             app.UseAuthentication();
             app.UseAuthorization();
 
 
             app.MapControllers();
+
+            // Liveness: the process is up. Readiness: the database answers. Both are anonymous and return a bare status.
+            app.MapHealthChecks("/health/live", new Microsoft.AspNetCore.Diagnostics.HealthChecks.HealthCheckOptions
+            {
+                Predicate = check => check.Tags.Contains("live")
+            });
+            app.MapHealthChecks("/health/ready", new Microsoft.AspNetCore.Diagnostics.HealthChecks.HealthCheckOptions
+            {
+                Predicate = check => check.Tags.Contains("ready")
+            });
 
 
             app.Run();

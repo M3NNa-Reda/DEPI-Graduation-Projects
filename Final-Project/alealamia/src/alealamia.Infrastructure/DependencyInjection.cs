@@ -26,6 +26,9 @@ public static class DependencyInjection
         var jwtOptions = configuration.GetSection("Jwt").Get<JwtOptions>()
              ?? throw new InvalidOperationException("Jwt configuration section is missing or invalid.");
 
+        if (string.IsNullOrWhiteSpace(jwtOptions.Key) || string.IsNullOrWhiteSpace(jwtOptions.Issuer) || string.IsNullOrWhiteSpace(jwtOptions.Audience))
+            throw new InvalidOperationException("Jwt:Key, Jwt:Issuer and Jwt:Audience must be set (user secrets or environment variables).");
+
         services.AddSingleton(jwtOptions);
 
         services.AddScoped<IJwtService, JwtService>();
@@ -84,6 +87,12 @@ public static class DependencyInjection
         services.AddScoped<ISupportMessageRepository, SupportMessageRepository>();
         services.AddScoped<ISupportMessageFileRepository, SupportMessageFileRepository>();
         services.AddScoped<ITaskRepository, TaskRepository>();
+        services.AddScoped<ITaskRequiredSkillRepository, TaskRequiredSkillRepository>();
+        services.AddScoped<ITaskOfferRepository, TaskOfferRepository>();
+        services.AddScoped<ITaskStatusHistoryRepository, TaskStatusHistoryRepository>();
+        services.AddScoped<ITaskReassignmentRepository, TaskReassignmentRepository>();
+        services.AddScoped<ITaskFileRepository, TaskFileRepository>();
+        services.AddScoped<ITaskEligibilityRepository, TaskEligibilityRepository>();
 
         services.AddScoped<IFreelancerProfileRepository, FreelancerProfileRepository>();
         services.AddScoped<IFreelancerBlockRepository, FreelancerBlockRepository>();
@@ -96,6 +105,9 @@ public static class DependencyInjection
         services.AddScoped<IMarketingPackageRepository, MarketingPackageRepository>();
         services.AddScoped<IMarketingPackageItemRepository, MarketingPackageItemRepository>();
         services.AddScoped<IProjectMarketingPackageRepository, ProjectMarketingPackageRepository>();
+        services.AddScoped<IPortfolioRepository, PortfolioRepository>();
+        services.AddScoped<IRefreshTokenRepository, RefreshTokenRepository>();
+        services.AddHostedService<RefreshTokenCleanupService>();
 
         return services;
     }
