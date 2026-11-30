@@ -1,4 +1,4 @@
-﻿# Al-Alamia
+# Al-Alamia
 
 **Team 4 · Graduation Project**
 
@@ -399,6 +399,7 @@ Every endpoint except `register`, `login` and `refresh` needs a JWT. The caller 
 | Blocks | `api/admin/freelancer-blocks` | Admin |
 | Marketing | `api/marketing/packages` (browse) / `api/projects/{id}/marketing` (buy, list, cancel) / `api/admin/marketing/packages` (manage) / `api/admin/projects/{id}/marketing` | any user / Client / Admin |
 | Support | `api/support/tickets` (open, my tickets, read, reply, close, attachments) / `api/admin/support/tickets` (queue, status) | Client, Freelancer / Admin |
+| Notifications | `api/notifications` (list, unread-count, `{id}/read`, `read-all`) | Any signed-in user |
 | Users | `api/admin/users` | Admin |
 | Health | `/health/live`, `/health/ready` | anyone |
 

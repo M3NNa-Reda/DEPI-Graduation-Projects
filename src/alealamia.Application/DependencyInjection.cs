@@ -1,4 +1,4 @@
-﻿using alealamia.Application.Interfaces.Services;
+using alealamia.Application.Interfaces.Services;
 using alealamia.Application.Services;
 using Microsoft.Extensions.DependencyInjection;
 namespace alealamia.Application
@@ -41,6 +41,7 @@ namespace alealamia.Application
             services.AddScoped<ITaskReassignmentService, TaskReassignmentService>();
             services.AddScoped<ITaskDeliveryService, TaskDeliveryService>();
             services.AddScoped<ISupportDeskService, SupportDeskService>();
+            services.AddScoped<INotificationService, NotificationService>();
             services.AddScoped<ITaskDeadlineService, TaskDeadlineService>();
             services.AddScoped<ITaskNoShowService, TaskNoShowService>();
             return services;
