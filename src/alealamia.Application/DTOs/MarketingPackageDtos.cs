@@ -1,4 +1,5 @@
-﻿using alealamia.Domain.Enums;
+﻿using System.ComponentModel.DataAnnotations;
+using alealamia.Domain.Enums;
 
 namespace alealamia.Application.DTOs.MarketingPackages
 {
@@ -17,17 +18,25 @@ namespace alealamia.Application.DTOs.MarketingPackages
 
     public class CreateMarketingPackageDto
     {
+        [Required] [StringLength(150)]
         public string Name { get; set; } = string.Empty;
+        [StringLength(1000)]
         public string? Description { get; set; }
+        [Range(1, 60)]
         public int DurationMonths { get; set; }
+        [Range(typeof(decimal), "0", "1000000000")]
         public decimal DefaultPrice { get; set; }
     }
 
     public class UpdateMarketingPackageDto
     {
+        [Required] [StringLength(150)]
         public string Name { get; set; } = string.Empty;
+        [StringLength(1000)]
         public string? Description { get; set; }
+        [Range(1, 60)]
         public int DurationMonths { get; set; }
+        [Range(typeof(decimal), "0", "1000000000")]
         public decimal DefaultPrice { get; set; }
         public bool IsActive { get; set; }
     }
@@ -45,15 +54,21 @@ namespace alealamia.Application.DTOs.MarketingPackages
     public class CreateMarketingPackageItemDto
     {
         public int MarketingPackageId { get; set; }
+        [Required] [StringLength(150)]
         public string Name { get; set; } = string.Empty;
+        [StringLength(500)]
         public string? Description { get; set; }
+        [Range(1, 100000)]
         public int DefaultQuantity { get; set; }
     }
 
     public class UpdateMarketingPackageItemDto
     {
+        [Required] [StringLength(150)]
         public string Name { get; set; } = string.Empty;
+        [StringLength(500)]
         public string? Description { get; set; }
+        [Range(1, 100000)]
         public int DefaultQuantity { get; set; }
         public bool IsActive { get; set; }
     }
@@ -87,5 +102,12 @@ namespace alealamia.Application.DTOs.MarketingPackages
         public string NameSnapshot { get; set; } = string.Empty;
         public string? DescriptionSnapshot { get; set; }
         public int Quantity { get; set; }
+    }
+
+    /// <summary>What a client sends to buy a package. The project comes from the route and the start is decided by the server.</summary>
+    public class PurchaseMarketingPackageRequest
+    {
+        [Range(1, int.MaxValue)]
+        public int MarketingPackageId { get; set; }
     }
 }
