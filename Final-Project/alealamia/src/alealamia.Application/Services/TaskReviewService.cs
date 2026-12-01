@@ -1,4 +1,5 @@
 ﻿using alealamia.Application.DTOs.TaskReview;
+using alealamia.Application.DTOs.TaskSubmission;
 using alealamia.Application.Interfaces.Repositories;
 using alealamia.Application.Interfaces.Services;
 using alealamia.Domain.Entities;
@@ -71,6 +72,20 @@ namespace alealamia.Application.Services
                 ReviewedAt = t.ReviewedAt
             });
             return result;
+        }
+
+        public async Task<IEnumerable<TaskSubmissionDto>> GetPendingSubmissionsAsync()
+        {
+            var pendingSubmissions = await _unitOfWork.TaskSubmissionRepository
+                .GetByStatusAsync(SubmissionStatus.Submitted);
+
+            return pendingSubmissions.Select(t => new TaskSubmissionDto
+            {
+                Id = t.Id,
+                TaskId = t.TaskId,
+                Status = t.Status,
+                SubmittedAt = t.SubmittedAt
+            });
         }
     }
 }

@@ -33,6 +33,11 @@ namespace alealamia.Infrastructure.Configurations
                 .HasForeignKey(t => t.FreelancerProfileId)
                 .OnDelete(DeleteBehavior.Restrict);
 
+            // One earning and one deduction per task at most: makes double payment impossible even under concurrent requests.
+            builder.HasIndex(x => new { x.TaskId, x.EntryType })
+                .IsUnique()
+                .HasFilter("[TaskId] IS NOT NULL");
+
             builder.HasOne(x=>x.Task)
                 .WithMany(x=>x.FreelancerLedgerEntries)
                 .HasForeignKey(t => t.TaskId)

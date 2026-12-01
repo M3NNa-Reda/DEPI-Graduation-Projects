@@ -114,7 +114,10 @@ namespace alealamia.Application.Services
             PriceAtPurchase = p.PriceAtPurchase,
             StartDate = p.StartDate,
             EndDate = p.EndDate,
-            Status = p.Status,
+            // BR-16: a subscription expires by itself at its end date.
+            Status = p.Status == MarketingSubscriptionStatus.Active && p.EndDate <= DateTime.UtcNow
+                ? MarketingSubscriptionStatus.Expired
+                : p.Status,
             CreatedAt = p.CreatedAt,
             Items = p.Items.Select(i => new ProjectMarketingPackageItemDto
             {

@@ -1,4 +1,5 @@
-using alealamia.Domain.Enums;
+﻿using alealamia.Domain.Enums;
+using System.ComponentModel.DataAnnotations;
 using TaskStatus = alealamia.Domain.Enums.TaskStatus;
 
 namespace alealamia.Application.DTOs.TaskAssignments;
@@ -76,6 +77,7 @@ public class CreateTaskReassignmentDto
 {
     public int TaskId { get; set; }
     public int? NewFreelancerProfileId { get; set; }
+    [Required] [StringLength(2000)]
     public string Reason { get; set; } = string.Empty;
     public string ReassignedByUserId { get; set; } = string.Empty;
 }
@@ -84,6 +86,7 @@ public class WithdrawTaskDto
 {
     public int TaskId { get; set; }
     public int FreelancerProfileId { get; set; }
+    [Required] [StringLength(2000)]
     public string Reason { get; set; } = string.Empty;
 }
 

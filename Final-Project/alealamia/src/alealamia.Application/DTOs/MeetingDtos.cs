@@ -1,4 +1,5 @@
 ﻿using alealamia.Domain.Enums;
+using System.ComponentModel.DataAnnotations;
 
 namespace alealamia.Application.DTOs.Meetings
 {
@@ -26,6 +27,7 @@ namespace alealamia.Application.DTOs.Meetings
     {
         public int MeetingId { get; set; }
         public MeetingStatus Status { get; set; }   
+        [StringLength(1000)]
         public string? AdminNotes { get; set; }
         public string ReviewedByUserId { get; set; } = string.Empty;
     }

@@ -148,6 +148,27 @@ public class TaskRepository : GenericRepository<TaskEntity>, ITaskRepository
 
         return affected == 1;
     }
+    public async Task<bool> TryReleaseAsync(
+        int taskId,
+        int freelancerProfileId,
+        TaskStatus expectedStatus,
+        DateTime newPublishedDeadline,
+        DateTime utcNow)
+    {
+        var affected = await _context.Tasks
+            .Where(t => t.Id == taskId
+                        && t.Status == expectedStatus
+                        && t.AssignedFreelancerId == freelancerProfileId)
+            .ExecuteUpdateAsync(s => s
+                .SetProperty(t => t.AssignedFreelancerId, (int?)null)
+                .SetProperty(t => t.Status, TaskStatus.Published)
+                .SetProperty(t => t.PublishedDeadline, newPublishedDeadline)
+                .SetProperty(t => t.ExtensionDeadline, (DateTime?)null)
+                .SetProperty(t => t.UpdatedAt, (DateTime?)utcNow));
+
+        return affected == 1;
+    }
+
     public async Task<bool> HasActiveTasksAsync(int freelancerProfileId)
     {
         return await _context.Tasks

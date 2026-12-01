@@ -23,7 +23,8 @@ Menna Reda · Merna Abdelfattah · Mohamed Tawfik · Abdelrahman Khaled · Nahed
 11. [The Team](#the-team)
 12. [Delivery Plan](#delivery-plan)
 13. [Documentation](#documentation)
-14. [What Comes Next](#what-comes-next)
+14. [API Overview](#api-overview)
+15. [What Comes Next](#what-comes-next)
 
 ---
 
@@ -374,6 +375,46 @@ dotnet test alealamia.slnx
 ```
 
 The end-to-end tests create a throw-away database, drive the real HTTP pipeline (registration, tasks, offers, assignment, blocks, files, security headers) and delete the database afterwards. Without a reachable SQL Server they skip themselves; the CI workflow makes a skipped test a failure.
+
+## API Overview
+
+Every endpoint except `register`, `login` and `refresh` needs a JWT. The caller is always taken from the token, never from the request body, and a resource that belongs to someone else answers `404`.
+
+| Area | Routes | Who |
+|---|---|---|
+| Authentication | `api/auth` (register, login, refresh, logout) | anyone |
+| Account | `api/account` (me, change-password, deactivate) | any signed-in user |
+| Client profile | `api/client-profile` | Client |
+| Service catalogue | `api/services` (browse) / `api/admin/services` (manage) | any user / Admin |
+| Projects | `api/projects` (create, edit while open, add or remove services) / `api/admin/projects` (review, set price, change status, history) | Client / Admin |
+| Meetings | `api/meetings` (request) / `api/admin/meetings` (review) | Client / Admin |
+| Freelancer profile | `api/freelancerprofile`, `api/freelancer/portfolio` | Freelancer |
+| Tracks and skills | `api/track`, `api/skill` | Admin (active lists for Freelancer) |
+| Freelancer review | `api/admin/freelancers` (pending, approve, reject, skill level) | Admin |
+| Tasks | `api/admin/tasks` (create, publish, status, history, deadlines, files) / `api/tasks` (my tasks) | Admin / Freelancer |
+| Offers and assignment | `api/task-offers`, `api/admin/tasks/{id}/assign`, `reassign`, `api/tasks/{id}/withdraw` | Admin / Freelancer |
+| Delivery | `api/submissions` (submit, my deliveries, files) / `api/admin/submissions` (review: approve, revise, reject) / `api/tasks/{id}/revisions` | Freelancer / Admin |
+| Finance | `api/finance` (my summary and ledger) / `api/admin/finance` | Freelancer / Admin |
+| Files | `api/files` (upload), authorised downloads under each owner route | Admin, Freelancer |
+| Blocks | `api/admin/freelancer-blocks` | Admin |
+| Marketing | `api/marketing/packages` (browse) / `api/projects/{id}/marketing` (buy, list, cancel) / `api/admin/marketing/packages` (manage) / `api/admin/projects/{id}/marketing` | any user / Client / Admin |
+| Support | `api/support/tickets` (open, my tickets, read, reply, close, attachments) / `api/admin/support/tickets` (queue, status) | Client, Freelancer / Admin |
+| Notifications | `api/notifications` (list, unread-count, `{id}/read`, `read-all`) | Any signed-in user |
+| Users | `api/admin/users` | Admin |
+| Health | `/health/live`, `/health/ready` | anyone |
+
+### Errors
+
+Errors are `application/problem+json`. Invalid input answers `400` with the field names, a missing or foreign resource `404`, no permission `403`, a state conflict (for example reviewing a delivery twice, or a duplicate) `409`.
+
+### Business rules enforced by the API
+
+- A delivery after the published deadline but within one grace day is accepted and costs 20% of the reward. After the final deadline it is refused.
+- Approving a delivery pays the reward exactly once. The database allows one earning and one deduction per task.
+- Rejecting a delivery for good returns the task to the pool and blocks that freelancer from new offers for 7 days.
+- A marketing subscription keeps a copy of the price and the items at purchase time and expires by itself at its end date.
+- A support ticket moves Open, InProgress, Closed. The first answer from the team moves it to InProgress, and a closed ticket accepts no more messages.
+- A freelancer who withdraws is blocked for 7 days, and one who misses the final deadline for 30 days.
 
 ## What Comes Next
 
