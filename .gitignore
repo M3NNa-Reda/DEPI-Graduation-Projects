@@ -361,3 +361,23 @@ MigrationBackup/
 
 # Fody - auto-generated XML schema
 FodyWeavers.xsd
+
+# --- Al-Alamia ---
+# Local test output and results
+test-output.txt
+TestResults/
+*.trx
+
+# User-uploaded files (never commit runtime uploads)
+**/wwwroot/uploads/
+
+publish/
+*.zip
+schema.sql
+deploy-api.ps1
+appsettings.Production.json
+**/wwwroot/uploads/
+*.tsbuildinfo
+
+# Runtime data created on the host (data-protection keys)
+App_Data/
