@@ -33,6 +33,8 @@ A managed outsourcing platform that connects businesses with freelancers through
 - Financial tracking and freelancer ledger.
 - Notifications, file management, and support tickets.
 
+**[Live Demo ](https://alalamia-app.runasp.net/)**
+
 **[Explore Al-Alamia Documentation →](Final-Project/alealamia/README.md)**
 
 ---
@@ -61,6 +63,8 @@ A full e-commerce application that allows customers to browse products, manage s
 - Coupon and discount management.
 - Payment and shipment tracking.
 - Separate customer and administrator dashboards.
+
+**[Live Demo ](https://easyshop.runasp.net/)**
 
 **[Explore EasyShop Documentation →](Mini-Project/EasyShop/README.md)**
 
